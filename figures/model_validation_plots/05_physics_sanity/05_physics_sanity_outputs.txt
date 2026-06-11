@@ -1,0 +1,91 @@
+=================================================================
+  PHYSICS SANITY CHECKS v4 — REALISTIC BASELINES
+=================================================================
+
+───────────────────────────────────────────────────────
+  TEST 1 — Corner Angle
+  Baseline: Sharp Corner, radius=20m, entry=10 m/s (36 kph)
+  Range: 30° → 270°
+───────────────────────────────────────────────────────
+   FW range: 6.274 → 60.260 kJ
+   Monotonicity: 98% monotonic (1 non-monotonic steps out of 49)
+   Saved: /content/sanity_checks_v4/test1_corner_angle.png
+
+───────────────────────────────────────────────────────
+  TEST 2 — Entry Speed (Sharp Corner)
+  Baseline: 90° corner, radius=20m, distance=25m
+  Range: 3 → 15 m/s (11 → 54 kph), end=70% of entry
+───────────────────────────────────────────────────────
+   FW range: 2.295 → 99.038 kJ
+   Monotonicity: 84% monotonic (8 non-monotonic steps out of 49)
+   Saved: /content/sanity_checks_v4/test2_entry_speed_sc.png
+
+───────────────────────────────────────────────────────
+  TEST 3 — Corner Radius
+  Baseline: 90° corner, entry=10 m/s, distance=25m
+  Range: 5m → 100m (tighter to gentler corners)
+───────────────────────────────────────────────────────
+   FW range: 11.675 → 33.988 kJ
+   Note: expected to DECREASE as radius increases
+   Monotonicity: 82% monotonic (9 non-monotonic steps out of 49)
+   Saved: /content/sanity_checks_v4/test3_corner_radius.png
+
+───────────────────────────────────────────────────────
+  TEST 4 — Deceleration (Straightaway)
+  Baseline: 100m straight, entry=15 m/s (54 kph)
+  Range: 0.1 → 4.0 m/s²
+───────────────────────────────────────────────────────
+   FW range: -0.109 → 64.316 kJ
+   Monotonicity: 84% monotonic (8 non-monotonic steps out of 49)
+   Saved: /content/sanity_checks_v4/test4_deceleration.png
+
+───────────────────────────────────────────────────────
+  TEST 5 — Sector Distance (Straightaway, constant speed)
+  Baseline: constant 15 m/s (54 kph), no accel/decel
+  Range: 20m → 400m
+───────────────────────────────────────────────────────
+   FW range: -2.068 → 0.188 kJ
+   Monotonicity: 73% monotonic (13 non-monotonic steps out of 49)
+   Saved: /content/sanity_checks_v4/test5_distance.png
+
+───────────────────────────────────────────────────────
+  TEST 6 — Rolling Resistance Coefficient (RolCoef_u)
+  Baseline: 200m straight, constant 15 m/s (54 kph)
+  Range: 0.006 → 0.009 (full EU label bounds)
+───────────────────────────────────────────────────────
+   FW range: -2.0717 → -1.8639 kJ
+   Monotonicity: 80% monotonic (10 non-monotonic steps out of 49)
+   Saved: /content/sanity_checks_v4/test6_rolcoef.png
+
+───────────────────────────────────────────────────────
+  TEST 7 — Entry Speed (Wide Curve)
+  Baseline: 75° curve, radius=50m, distance=40m
+  Range: 5 → 25 m/s (18 → 90 kph), end=90% of entry
+───────────────────────────────────────────────────────
+   FW range: 2.351 → 211.707 kJ
+   Monotonicity: 88% monotonic (6 non-monotonic steps out of 49)
+   Saved: /content/sanity_checks_v4/test7_wide_curve_speed.png
+
+=================================================================
+  COMBINED SUMMARY PLOT
+=================================================================
+   Saved: /content/sanity_checks_v4/sanity_summary.png
+
+=================================================================
+  MONOTONICITY SUMMARY
+=================================================================
+  Test                        Monotonic   Non-monotonic steps
+  ------------------------------------------------------------
+  1. Corner Angle                   98%                     1
+  2. Entry Speed (SC)               84%                     8
+  3. Corner Radius                  82%                     9
+  4. Deceleration                   84%                     8
+  5. Distance                       73%                    13
+  6. Rolling Resistance             80%                    10
+  7. Wide Curve Speed               88%                     6
+
+  Note: non-monotonic steps reflect the step-function nature
+  of gradient boosted tree predictions at decision boundaries,
+  not necessarily incorrect physical behaviour.
+  Overall directional trends should be assessed visually
+  from the plots.

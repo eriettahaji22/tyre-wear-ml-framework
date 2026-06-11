@@ -1,0 +1,146 @@
+=================================================================
+  CATBOOST FULL FEATURE ABLATION (35 features)
+  Output: /content/catboost_full_ablation_outputs
+=================================================================
+
+Loading data...
+   220,816 rows x 36 columns
+   Train: 159,660  Val: 17,740  Test: 43,416
+   Total features: 35
+   Fingerprint features: 18
+   Physics features:     17
+
+=================================================================
+  BASELINE — All 35 features
+=================================================================
+   Done in 314.3s
+   Overall R²      = 0.9890
+   Straightaway R² = 0.9926
+   Wide Curve R²   = 0.9825
+   Sharp Corner R² = 0.9670
+
+=================================================================
+  GROUP ABLATION 1 — All fingerprint features dropped together
+  (18 features removed, 17 remain)
+=================================================================
+   Done in 178.1s
+   Overall R²      = 0.9661  (drop = +0.0229)
+   Straightaway R² = 0.9736  (drop = +0.0190)
+   Wide Curve R²   = 0.9497  (drop = +0.0329)
+   Sharp Corner R² = 0.9222  (drop = +0.0448)
+
+=================================================================
+  GROUP ABLATION 2 — All physics features dropped (fingerprints only)
+  (17 features removed, 18 remain)
+=================================================================
+   Done in 6.4s
+   Overall R²      = -0.0958  (drop = +1.0848)
+   Straightaway R² = -0.3087  (drop = +1.3013)
+   Wide Curve R²   = -0.0587  (drop = +1.0413)
+   Sharp Corner R² = -0.0882  (drop = +1.0552)
+
+=================================================================
+  INDIVIDUAL ABLATION — 35 retraining runs
+  Estimated time: ~105 min
+=================================================================
+   [ 1/35] [FP] 'Vehicle_ID'  R²=0.9892  Drop=-0.0002  (241s | ~136 min left)
+   [ 2/35] [PH] 'Maneuver_Label'  R²=0.9890  Drop=+0.0000  (315s | ~173 min left)
+   [ 3/35] [PH] 'Sector_Class'  R²=0.9866  Drop=+0.0025  (241s | ~129 min left)
+   [ 4/35] [PH] 'Curvature'  R²=0.9878  Drop=+0.0012  (316s | ~163 min left)
+   [ 5/35] [FP] 'Tyre_class'  R²=0.9895  Drop=-0.0005  (317s | ~158 min left)
+   [ 6/35] [FP] 'Label_fuel_efficiency_class'  R²=0.9889  Drop=+0.0001  (242s | ~117 min left)
+   [ 7/35] [FP] 'Label_wet_grip_class'  R²=0.9890  Drop=+0.0000  (316s | ~147 min left)
+   [ 8/35] [PH] 'Tau_Param'  R²=0.9890  Drop=+0.0001  (316s | ~142 min left)
+   [ 9/35] [PH] 'Sigma_Param'  R²=0.9888  Drop=+0.0002  (319s | ~138 min left)
+   [10/35] [PH] 'Start speed (m/s)'  R²=0.9859  Drop=+0.0031  (315s | ~131 min left)
+   [11/35] [PH] 'End speed (m/s)'  R²=0.9841  Drop=+0.0049  (317s | ~127 min left)
+   [12/35] [PH] 'Acceleration constant (m.s^-2)'  R²=0.9876  Drop=+0.0014  (300s | ~115 min left)
+   [13/35] [PH] 'Deceleration constant (m.s^-2)'  R²=0.9816  Drop=+0.0075  (303s | ~111 min left)
+   [14/35] [PH] 'Distance (m)'  R²=0.9837  Drop=+0.0053  (315s | ~110 min left)
+   [15/35] [FP] 'Longitudinal slope (%)'  R²=0.9890  Drop=+0.0000  (316s | ~105 min left)
+   [16/35] [FP] 'Latitudinal slope (%)'  R²=0.9890  Drop=+0.0000  (317s | ~100 min left)
+   [17/35] [PH] 'Corner radius (m)'  R²=0.9858  Drop=+0.0032  (318s | ~96 min left)
+   [18/35] [PH] 'Corner angle (degrees)'  R²=0.9764  Drop=+0.0126  (312s | ~89 min left)
+   [19/35] [FP] 'Underground'  R²=0.9890  Drop=+0.0000  (313s | ~84 min left)
+   [20/35] [FP] 'Mass (kg)'  R²=0.9873  Drop=+0.0017  (311s | ~78 min left)
+   [21/35] [FP] 'Surface_Area (m2)'  R²=0.9857  Drop=+0.0034  (314s | ~73 min left)
+   [22/35] [FP] 'Aero_drag_coef (-)'  R²=0.9856  Drop=+0.0035  (317s | ~69 min left)
+   [23/35] [FP] 'Accel_0_100kph'  R²=0.9853  Drop=+0.0037  (318s | ~64 min left)
+   [24/35] [FP] 'Vehicle_class'  R²=0.9895  Drop=-0.0005  (313s | ~57 min left)
+   [25/35] [FP] 'Vehicle_turning_diameter'  R²=0.9878  Drop=+0.0012  (312s | ~52 min left)
+   [26/35] [FP] 'Min_turning_radius (m)'  R²=0.9878  Drop=+0.0012  (316s | ~47 min left)
+   [27/35] [FP] 'RolCoef_min'  R²=0.9871  Drop=+0.0020  (312s | ~42 min left)
+   [28/35] [FP] 'RolCoef_max'  R²=0.9871  Drop=+0.0020  (314s | ~37 min left)
+   [29/35] [FP] 'GripIndex_min'  R²=0.9895  Drop=-0.0005  (320s | ~32 min left)
+   [30/35] [FP] 'GripIndex_max'  R²=0.9895  Drop=-0.0005  (322s | ~27 min left)
+   [31/35] [PH] 'RolCoef_u'  R²=0.9866  Drop=+0.0024  (320s | ~21 min left)
+   [32/35] [PH] 'GripIndex_u'  R²=0.9871  Drop=+0.0019  (320s | ~16 min left)
+   [33/35] [PH] 'x_correct_mu_max_track_u'  R²=0.9871  Drop=+0.0019  (323s | ~11 min left)
+   [34/35] [PH] 'optimal_slip_ratio_track_u'  R²=0.9872  Drop=+0.0019  (322s | ~5 min left)
+   [35/35] [PH] 'delta_v_ms'  R²=0.9892  Drop=-0.0002  (325s | ~0 min left)
+
+   Total ablation time: 180.8 min
+
+=================================================================
+  INDIVIDUAL ABLATION RESULTS — Ranked by Overall R² Drop
+  Baseline: R²=0.9890  [FP]=fingerprint  [PH]=physics
+=================================================================
+  Rank   Type   Feature                               Overall   Straight   WCurve   SCorner
+  -------------------------------------------------------------------------------------
+  1      [PH]   Corner angle (degrees)                +0.0126    +0.0062  +0.0219   +0.0566
+  2      [PH]   Deceleration constant (m.s^-2)        +0.0075    +0.0089  +0.0055   +0.0305
+  3      [PH]   Distance (m)                          +0.0053    +0.0005  +0.0068   +0.0957
+  4      [PH]   End speed (m/s)                       +0.0049    +0.0025  +0.0073   +0.0364
+  5      [FP]   Accel_0_100kph                        +0.0037    +0.0010  +0.0077   +0.0178
+  6      [FP]   Aero_drag_coef (-)                    +0.0035    +0.0011  +0.0068   +0.0171
+  7      [FP]   Surface_Area (m2)                     +0.0034    +0.0001  +0.0056   +0.0477
+  8      [PH]   Corner radius (m)                     +0.0032    -0.0006  +0.0058   +0.0514
+  9      [PH]   Start speed (m/s)                     +0.0031    +0.0009  +0.0063   +0.0150
+  10     [PH]   Sector_Class                          +0.0025    +0.0005  +0.0044   +0.0214
+  11     [PH]   RolCoef_u                             +0.0024    +0.0001  +0.0057   +0.0116
+  12     [FP]   RolCoef_max                           +0.0020    +0.0004  +0.0040   +0.0131
+  13     [FP]   RolCoef_min                           +0.0020    +0.0004  +0.0040   +0.0131
+  14     [PH]   x_correct_mu_max_track_u              +0.0019    -0.0005  +0.0053   +0.0111
+  15     [PH]   GripIndex_u                           +0.0019    -0.0006  +0.0054   +0.0115
+  16     [PH]   optimal_slip_ratio_track_u            +0.0019    -0.0005  +0.0052   +0.0101
+  17     [FP]   Mass (kg)                             +0.0017    +0.0004  +0.0016   +0.0326
+  18     [PH]   Acceleration constant (m.s^-2)        +0.0014    -0.0008  +0.0030   +0.0279
+  19     [PH]   Curvature                             +0.0012    +0.0015  -0.0004   +0.0212
+  20     [FP]   Min_turning_radius (m)                +0.0012    +0.0002  +0.0009   +0.0279
+  21     [FP]   Vehicle_turning_diameter              +0.0012    +0.0002  +0.0009   +0.0279
+  22     [PH]   Sigma_Param                           +0.0002    +0.0001  -0.0007   +0.0137
+  23     [FP]   Label_fuel_efficiency_class           +0.0001    -0.0004  -0.0005   +0.0176
+  24     [PH]   Tau_Param                             +0.0001    +0.0004  -0.0013   +0.0109
+  25     [PH]   Maneuver_Label                        +0.0000    -0.0002  -0.0012   +0.0202
+  26     [FP]   Longitudinal slope (%)                +0.0000    +0.0000  +0.0000   +0.0000
+  27     [FP]   Underground                           +0.0000    +0.0000  +0.0000   +0.0000
+  28     [FP]   Latitudinal slope (%)                 +0.0000    +0.0000  +0.0000   +0.0000
+  29     [FP]   Label_wet_grip_class                  +0.0000    +0.0000  +0.0000   +0.0000
+  30     [PH]   delta_v_ms                            -0.0002    -0.0019  +0.0006   +0.0203
+  31     [FP]   Vehicle_ID                            -0.0002    -0.0005  -0.0018   +0.0238
+  32     [FP]   Vehicle_class                         -0.0005    -0.0013  +0.0005   +0.0012
+  33     [FP]   GripIndex_max                         -0.0005    -0.0013  +0.0005   +0.0012
+  34     [FP]   GripIndex_min                         -0.0005    -0.0013  +0.0005   +0.0012
+  35     [FP]   Tyre_class                            -0.0005    -0.0013  +0.0005   +0.0012
+
+=================================================================
+  R² DECOMPOSITION SUMMARY
+=================================================================
+  Full model (35 features):             0.9890
+  Physics only (fingerprints dropped):  0.9661  (leakage contribution = +0.0229)
+  Fingerprints only (physics dropped):  -0.0958  (physics contribution = +1.0848)
+  Physics-only LOVO mean (reference):   0.9175
+
+  Leakage as % of full model R²:  2.3%
+  Physics as % of full model R²:  97.7%
+
+  Sum of individual fingerprint drops:  0.0187  (27.2% of total importance)
+  Sum of individual physics drops:      0.0501  (72.8% of total importance)
+
+=================================================================
+  SAVING PLOTS
+=================================================================
+   Saved: /content/catboost_full_ablation_outputs/full_ablation_bar.png
+   Saved: /content/catboost_full_ablation_outputs/full_ablation_by_class.png
+   Saved: /content/catboost_full_ablation_outputs/group_ablation_decomposition.png
+   Saved: /content/catboost_full_ablation_outputs/full_ablation_r2_trajectory.png

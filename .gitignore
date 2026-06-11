@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# RStudio
+.Rhistory
+.RData
+.Rproj.user/
+
+# Excel temporary files
+~$*.xlsx
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/

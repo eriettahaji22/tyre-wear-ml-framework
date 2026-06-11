@@ -1,0 +1,123 @@
+=================================================================
+  CATBOOST SHAP ANALYSIS — FULL 35-FEATURE MODEL
+  Output: /content/catboost_shap_full_outputs
+=================================================================
+
+Loading data...
+   Using all 35 features (no fingerprints dropped)
+   Train: 159,660  Val: 17,740  Test: 43,416
+   Features (35): ['Vehicle_ID', 'Maneuver_Label', 'Sector_Class', 'Curvature', 'Tyre_class', 'Label_fuel_efficiency_class', 'Label_wet_grip_class', 'Tau_Param', 'Sigma_Param', 'Start speed (m/s)', 'End speed (m/s)', 'Acceleration constant (m.s^-2)', 'Deceleration constant (m.s^-2)', 'Distance (m)', 'Longitudinal slope (%)', 'Latitudinal slope (%)', 'Corner radius (m)', 'Corner angle (degrees)', 'Underground', 'Mass (kg)', 'Surface_Area (m2)', 'Aero_drag_coef (-)', 'Accel_0_100kph', 'Vehicle_class', 'Vehicle_turning_diameter', 'Min_turning_radius (m)', 'RolCoef_min', 'RolCoef_max', 'GripIndex_min', 'GripIndex_max', 'RolCoef_u', 'GripIndex_u', 'x_correct_mu_max_track_u', 'optimal_slip_ratio_track_u', 'delta_v_ms']
+
+=================================================================
+  TRAINING CatBoost (full model, 35 features)
+=================================================================
+   Done in 320.8s  |  Best iter: 1999  |  Test R²=0.9890
+
+=================================================================
+  SHAP — TreeExplainer (full test set)
+=================================================================
+   SHAP computed in 18.9s
+   Shape: (43416, 35)  (43,416 samples × 35 features)
+
+=================================================================
+  SHAP FEATURE RANKING (mean |SHAP value|, kJ)
+=================================================================
+  Rank   Feature                               Mean |SHAP|  % of total
+  1      Corner angle (degrees)                     4.3558       22.3%
+  2      Deceleration constant (m.s^-2)             2.8880       14.8%
+  3      Curvature                                  2.5112       12.9%
+  4      End speed (m/s)                            2.4918       12.8%
+  5      delta_v_ms                                 1.9972       10.2%
+  6      Start speed (m/s)                          1.7981        9.2%
+  7      Distance (m)                               0.5571        2.9%
+  8      Vehicle_turning_diameter                   0.5097        2.6%
+  9      Acceleration constant (m.s^-2)             0.4736        2.4%
+  10     Mass (kg)                                  0.4186        2.1%
+  11     Surface_Area (m2)                          0.4152        2.1%
+  12     Sector_Class                               0.4050        2.1%
+  13     Corner radius (m)                          0.3071        1.6%
+  14     Min_turning_radius (m)                     0.2299        1.2%
+  15     RolCoef_min                                0.0273        0.1%
+  16     Vehicle_ID                                 0.0263        0.1%
+  17     RolCoef_u                                  0.0253        0.1%
+  18     Tau_Param                                  0.0204        0.1%
+  19     Sigma_Param                                0.0188        0.1%
+  20     RolCoef_max                                0.0122        0.1%
+  21     Accel_0_100kph                             0.0082        0.0%
+  22     GripIndex_u                                0.0045        0.0%
+  23     Aero_drag_coef (-)                         0.0035        0.0%
+  24     x_correct_mu_max_track_u                   0.0025        0.0%
+  25     optimal_slip_ratio_track_u                 0.0016        0.0%
+  26     Label_fuel_efficiency_class                0.0001        0.0%
+  27     GripIndex_max                              0.0000        0.0%
+  28     Underground                                0.0000        0.0%
+  29     Vehicle_class                              0.0000        0.0%
+  30     GripIndex_min                              0.0000        0.0%
+  31     Latitudinal slope (%)                      0.0000        0.0%
+  32     Longitudinal slope (%)                     0.0000        0.0%
+  33     Label_wet_grip_class                       0.0000        0.0%
+  34     Tyre_class                                 0.0000        0.0%
+  35     Maneuver_Label                             0.0000        0.0%
+
+=================================================================
+  SHAP RANKING BY SECTOR CLASS
+=================================================================
+
+  Straightaway (n=37,640) — Top 5:
+    1. Deceleration constant (m.s^-2)       2.9251
+    2. Corner angle (degrees)               2.6103
+    3. delta_v_ms                           1.9432
+    4. Curvature                            1.4375
+    5. Start speed (m/s)                    1.2167
+
+  Wide Curve (n=4,440) — Top 5:
+    1. Corner angle (degrees)               14.6130
+    2. End speed (m/s)                      7.8580
+    3. Curvature                            6.9285
+    4. Start speed (m/s)                    4.2908
+    5. Deceleration constant (m.s^-2)       2.5812
+
+  Sharp Corner (n=1,336) — Top 5:
+    1. End speed (m/s)                      21.6563
+    2. Corner angle (degrees)               19.4453
+    3. Curvature                            18.0802
+    4. Start speed (m/s)                    9.8957
+    5. Sector_Class                         3.1068
+
+=================================================================
+  PHYSICS VALIDATION
+=================================================================
+
+  Top 5 features:
+    1. Corner angle (degrees)               ✓ physics
+    2. Deceleration constant (m.s^-2)       ✓ physics
+    3. Curvature                            ✓ physics
+    4. End speed (m/s)                      ✓ physics
+    5. delta_v_ms                           ✓ physics
+
+  Bottom 3 features:
+    1. [PH] Maneuver_Label
+    2. [FP] Tyre_class
+    3. [FP] Label_wet_grip_class
+
+  Top-10 importance split:
+    Physics features:     17.0729 kJ  (94.8%)
+    Fingerprint features: 0.9284 kJ  (5.2%)
+    (consistent with ablation finding: physics = 97.7%)
+
+  VERDICT:
+  GREEN FLAG — Top 5 are all physics features ✓
+
+=================================================================
+  SAVING PLOTS
+=================================================================
+   Saved: /content/catboost_shap_full_outputs/catboost_shap_bar.png
+   Saved: /content/catboost_shap_full_outputs/catboost_shap_beeswarm.png
+   Saved: /content/catboost_shap_full_outputs/catboost_shap_by_class.png
+   Saved: /content/catboost_shap_full_outputs/catboost_shap_dependence.png
+   Saved: /content/catboost_shap_full_outputs/catboost_shap_vs_ablation.png
+
+  SHAP vs Ablation convergence:
+  Spearman rank correlation ρ=0.626  (p=0.0001)
+  Moderate agreement — minor divergences worth investigating
+

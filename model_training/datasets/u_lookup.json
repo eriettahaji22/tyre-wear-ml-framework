@@ -1,0 +1,50 @@
+{
+  "Audi_eTron": {
+    "RolCoef_u": 0.0062133254911866,
+    "GripIndex_u": 1.6296153685566972,
+    "x_correct_mu_max_track_u": 1.252984807342291,
+    "optimal_slip_ratio_track_u": 0.1739356425590813
+  },
+  "BMW_iX": {
+    "RolCoef_u": 0.0061935977254994,
+    "GripIndex_u": 1.632153712526197,
+    "x_correct_mu_max_track_u": 1.2720317867398263,
+    "optimal_slip_ratio_track_u": 0.1715698328218423
+  },
+  "Fiat_500e": {
+    "RolCoef_u": 0.0071190745368832,
+    "GripIndex_u": 1.6297246441361497,
+    "x_correct_mu_max_track_u": 1.263136244919151,
+    "optimal_slip_ratio_track_u": 0.1753680476220324
+  },
+  "Kia_Niro_EV": {
+    "RolCoef_u": 0.0071626168737653,
+    "GripIndex_u": 1.6287577855691782,
+    "x_correct_mu_max_track_u": 1.256936119850725,
+    "optimal_slip_ratio_track_u": 0.1755867649801075
+  },
+  "MB_Sprinter": {
+    "RolCoef_u": 0.0074073451939038,
+    "GripIndex_u": 1.4705443132575602,
+    "x_correct_mu_max_track_u": 1.2838764786534012,
+    "optimal_slip_ratio_track_u": 0.1736631061765365
+  },
+  "Tesla_ModelY": {
+    "RolCoef_u": 0.0061817599155707,
+    "GripIndex_u": 1.6255482078879142,
+    "x_correct_mu_max_track_u": 1.2681361920014025,
+    "optimal_slip_ratio_track_u": 0.1752404624945484
+  },
+  "VW_Golf_ICE": {
+    "RolCoef_u": 0.0083715013738721,
+    "GripIndex_u": 1.6222097140469125,
+    "x_correct_mu_max_track_u": 1.2653218678943814,
+    "optimal_slip_ratio_track_u": 0.1752359008183703
+  },
+  "VW_ID3": {
+    "RolCoef_u": 0.006161736710905,
+    "GripIndex_u": 1.632666939009214,
+    "x_correct_mu_max_track_u": 1.2611602949723602,
+    "optimal_slip_ratio_track_u": 0.1739195047295652
+  }
+}

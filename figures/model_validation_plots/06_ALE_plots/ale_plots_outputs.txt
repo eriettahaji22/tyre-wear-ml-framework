@@ -1,0 +1,26 @@
+Model loaded.
+Test set: 43,416 rows  |  R² = 0.9890
+  Corner Angle (degrees)               ALE -2.733→48.561 kJ  84% monotonic  (1s)
+  End Speed (m/s)                      ALE -9.592→12.536 kJ  95% monotonic  (1s)
+  Deceleration (m/s²)                  ALE -2.532→74.038 kJ  100% monotonic  (1s)
+  Start Speed (m/s)                    ALE -2.853→15.283 kJ  80% monotonic  (1s)
+  Corner Radius (m)                    ALE -0.933→4.877 kJ  79% monotonic  (1s)
+  Distance (m)                         ALE -3.857→0.463 kJ  75% monotonic  (1s)
+  Speed Change Δv (m/s)                ALE -1.819→42.945 kJ  44% monotonic  (1s)
+  Rolling Resistance (RolCoef_u)       ALE -0.065→0.029 kJ  65% monotonic  (1s)
+  Curvature (1/m)                      ALE -2.374→33.833 kJ  100% monotonic  (1s)
+
+Individual plots saved.
+Summary plot saved.
+
+Feature                                Expected   Monotonic    ALE min    ALE max
+--------------------------------------------------------------------------------
+Corner Angle (degrees)                        ↑         84%     -2.733     48.561
+End Speed (m/s)                               ↑         95%     -9.592     12.536
+Deceleration (m/s²)                           ↑        100%     -2.532     74.038
+Start Speed (m/s)                             ↑         80%     -2.853     15.283
+Corner Radius (m)                             ↓         79%     -0.933      4.877
+Distance (m)                                  ↑         75%     -3.857      0.463
+Speed Change Δv (m/s)                         ↑         44%     -1.819     42.945
+Rolling Resistance (RolCoef_u)                ↑         65%     -0.065      0.029
+Curvature (1/m)                               ↑        100%     -2.374     33.833

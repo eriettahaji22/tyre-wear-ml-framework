@@ -1,0 +1,289 @@
+=================================================================
+  FOLD 1/8 — Holding out: Audi_eTron
+=================================================================
+   Train: 193,214 rows  |  Test (held-out: 'Audi_eTron'): 27,602 rows
+   Training XGBoost...
+   XGBoost done in 71.4s  |  Best iter: 1999
+     Overall               R²=0.8625  RMSE=10.1938  MAE=2.6767  (n=27,602)
+     Straightaway          R²=0.8590  RMSE=7.5154  MAE=1.4957  (n=23,983)
+     Wide Curve            R²=0.8332  RMSE=21.2819  MAE=10.4803  (n=2,825)
+     Sharp Corner          R²=0.7693  RMSE=17.1723  MAE=10.5827  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Audi_eTron_xgb_predictions.png
+   Training CatBoost...
+   CatBoost done in 337.7s  |  Best iter: 1999
+     Overall               R²=0.9608  RMSE=5.4429  MAE=1.8148  (n=27,602)
+     Straightaway          R²=0.9626  RMSE=3.8723  MAE=1.1281  (n=23,983)
+     Wide Curve            R²=0.9484  RMSE=11.8395  MAE=6.4663  (n=2,825)
+     Sharp Corner          R²=0.9388  RMSE=8.8442  MAE=6.0098  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Audi_eTron_catboost_predictions.png
+   Training MLP (speed-optimised)...
+   MLP oversampled: 211,880 rows (from 173,892)
+   MLP done in 366.3s  |  Iters: 95
+     Overall               R²=0.9979  RMSE=1.2666  MAE=0.3973  (n=27,602)
+     Straightaway          R²=0.9971  RMSE=1.0776  MAE=0.3218  (n=23,983)
+     Wide Curve            R²=0.9980  RMSE=2.3208  MAE=0.9460  (n=2,825)
+     Sharp Corner          R²=0.9988  RMSE=1.2356  MAE=0.7266  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Audi_eTron_mlp_predictions.png
+
+=================================================================
+  FOLD 2/8 — Holding out: BMW_iX
+=================================================================
+   Train: 193,214 rows  |  Test (held-out: 'BMW_iX'): 27,602 rows
+   Training XGBoost...
+   XGBoost done in 72.2s  |  Best iter: 1999
+     Overall               R²=0.8719  RMSE=9.6321  MAE=2.5076  (n=27,602)
+     Straightaway          R²=0.8700  RMSE=7.0595  MAE=1.3943  (n=23,983)
+     Wide Curve            R²=0.8433  RMSE=20.2046  MAE=9.9382  (n=2,825)
+     Sharp Corner          R²=0.7827  RMSE=16.3559  MAE=9.6970  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_BMW_iX_xgb_predictions.png
+   Training CatBoost...
+   CatBoost done in 342.9s  |  Best iter: 1999
+     Overall               R²=0.9986  RMSE=1.0229  MAE=0.4642  (n=27,602)
+     Straightaway          R²=0.9982  RMSE=0.8317  MAE=0.3551  (n=23,983)
+     Wide Curve            R²=0.9985  RMSE=1.9812  MAE=1.2595  (n=2,825)
+     Sharp Corner          R²=0.9988  RMSE=1.2311  MAE=0.9281  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_BMW_iX_catboost_predictions.png
+   Training MLP (speed-optimised)...
+   MLP oversampled: 211,880 rows (from 173,892)
+   MLP done in 340.5s  |  Iters: 90
+     Overall               R²=0.9978  RMSE=1.2717  MAE=0.4445  (n=27,602)
+     Straightaway          R²=0.9974  RMSE=0.9967  MAE=0.3391  (n=23,983)
+     Wide Curve            R²=0.9975  RMSE=2.5541  MAE=1.1988  (n=2,825)
+     Sharp Corner          R²=0.9976  RMSE=1.7338  MAE=0.9466  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_BMW_iX_mlp_predictions.png
+
+=================================================================
+  FOLD 3/8 — Holding out: Fiat_500e
+=================================================================
+   Train: 193,214 rows  |  Test (held-out: 'Fiat_500e'): 27,602 rows
+   Training XGBoost...
+   XGBoost done in 69.2s  |  Best iter: 1999
+     Overall               R²=0.9349  RMSE=3.6862  MAE=1.5142  (n=27,602)
+     Straightaway          R²=0.9560  RMSE=2.1743  MAE=0.8218  (n=23,983)
+     Wide Curve            R²=0.8997  RMSE=8.7719  MAE=6.1004  (n=2,825)
+     Sharp Corner          R²=0.8465  RMSE=7.4709  MAE=6.1110  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Fiat_500e_xgb_predictions.png
+   Training CatBoost...
+   CatBoost done in 340.3s  |  Best iter: 1999
+     Overall               R²=0.9633  RMSE=2.7691  MAE=0.8658  (n=27,602)
+     Straightaway          R²=0.9618  RMSE=2.0253  MAE=0.5514  (n=23,983)
+     Wide Curve            R²=0.9550  RMSE=5.8774  MAE=2.9843  (n=2,825)
+     Sharp Corner          R²=0.9457  RMSE=4.4441  MAE=2.8243  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Fiat_500e_catboost_predictions.png
+   Training MLP (speed-optimised)...
+   MLP oversampled: 211,880 rows (from 173,892)
+   MLP done in 267.3s  |  Iters: 80
+     Overall               R²=0.9563  RMSE=3.0187  MAE=1.1535  (n=27,602)
+     Straightaway          R²=0.9533  RMSE=2.2401  MAE=0.6528  (n=23,983)
+     Wide Curve            R²=0.9507  RMSE=6.1479  MAE=4.3800  (n=2,825)
+     Sharp Corner          R²=0.9155  RMSE=5.5443  MAE=4.7996  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Fiat_500e_mlp_predictions.png
+
+=================================================================
+  FOLD 4/8 — Holding out: Kia_Niro_EV
+=================================================================
+   Train: 193,214 rows  |  Test (held-out: 'Kia_Niro_EV'): 27,602 rows
+   Training XGBoost...
+   XGBoost done in 78.2s  |  Best iter: 1999
+     Overall               R²=0.9697  RMSE=3.2213  MAE=0.7707  (n=27,602)
+     Straightaway          R²=0.9665  RMSE=2.4456  MAE=0.5226  (n=23,983)
+     Wide Curve            R²=0.9654  RMSE=6.5696  MAE=2.5727  (n=2,825)
+     Sharp Corner          R²=0.9550  RMSE=5.1485  MAE=1.8522  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Kia_Niro_EV_xgb_predictions.png
+   Training CatBoost...
+   CatBoost done in 340.3s  |  Best iter: 1999
+     Overall               R²=0.9978  RMSE=0.8595  MAE=0.3766  (n=27,602)
+     Straightaway          R²=0.9972  RMSE=0.7009  MAE=0.2808  (n=23,983)
+     Wide Curve            R²=0.9979  RMSE=1.6257  MAE=1.0523  (n=2,825)
+     Sharp Corner          R²=0.9976  RMSE=1.1984  MAE=0.8665  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Kia_Niro_EV_catboost_predictions.png
+   Training MLP (speed-optimised)...
+   MLP oversampled: 211,880 rows (from 173,892)
+   MLP done in 375.3s  |  Iters: 104
+     Overall               R²=0.9899  RMSE=1.8572  MAE=0.9421  (n=27,602)
+     Straightaway          R²=0.9922  RMSE=1.1820  MAE=0.7338  (n=23,983)
+     Wide Curve            R²=0.9845  RMSE=4.3996  MAE=2.2424  (n=2,825)
+     Sharp Corner          R²=0.9850  RMSE=2.9716  MAE=2.6079  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Kia_Niro_EV_mlp_predictions.png
+
+=================================================================
+  FOLD 5/8 — Holding out: MB_Sprinter
+=================================================================
+   Train: 193,214 rows  |  Test (held-out: 'MB_Sprinter'): 27,602 rows
+   Training XGBoost...
+   XGBoost done in 69.0s  |  Best iter: 1999
+     Overall               R²=0.8643  RMSE=9.5923  MAE=2.4974  (n=27,602)
+     Straightaway          R²=0.8700  RMSE=6.6608  MAE=1.3513  (n=23,983)
+     Wide Curve            R²=0.8270  RMSE=20.9363  MAE=10.0340  (n=2,825)
+     Sharp Corner          R²=0.7514  RMSE=17.2925  MAE=10.2997  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_MB_Sprinter_xgb_predictions.png
+   Training CatBoost...
+   CatBoost done in 338.1s  |  Best iter: 1999
+     Overall               R²=0.9785  RMSE=3.8137  MAE=1.1630  (n=27,602)
+     Straightaway          R²=0.9828  RMSE=2.4221  MAE=0.6668  (n=23,983)
+     Wide Curve            R²=0.9693  RMSE=8.8248  MAE=4.4682  (n=2,825)
+     Sharp Corner          R²=0.9573  RMSE=7.1641  MAE=4.3930  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_MB_Sprinter_catboost_predictions.png
+   Training MLP (speed-optimised)...
+   MLP oversampled: 211,880 rows (from 173,892)
+   MLP done in 372.6s  |  Iters: 100
+     Overall               R²=0.9214  RMSE=7.3003  MAE=2.5308  (n=27,602)
+     Straightaway          R²=0.9094  RMSE=5.5616  MAE=1.6809  (n=23,983)
+     Wide Curve            R²=0.9138  RMSE=14.7801  MAE=8.1666  (n=2,825)
+     Sharp Corner          R²=0.8827  RMSE=11.8806  MAE=8.1507  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_MB_Sprinter_mlp_predictions.png
+
+=================================================================
+  FOLD 6/8 — Holding out: Tesla_ModelY
+=================================================================
+   Train: 193,214 rows  |  Test (held-out: 'Tesla_ModelY'): 27,602 rows
+   Training XGBoost...
+   XGBoost done in 68.2s  |  Best iter: 1999
+     Overall               R²=0.9458  RMSE=4.9974  MAE=1.2414  (n=27,602)
+     Straightaway          R²=0.9440  RMSE=3.6942  MAE=0.7356  (n=23,983)
+     Wide Curve            R²=0.9344  RMSE=10.4423  MAE=4.6997  (n=2,825)
+     Sharp Corner          R²=0.9131  RMSE=8.2470  MAE=4.2126  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Tesla_ModelY_xgb_predictions.png
+   Training CatBoost...
+   CatBoost done in 350.5s  |  Best iter: 1999
+     Overall               R²=0.9794  RMSE=3.0827  MAE=1.0574  (n=27,602)
+     Straightaway          R²=0.9797  RMSE=2.2262  MAE=0.6417  (n=23,983)
+     Wide Curve            R²=0.9737  RMSE=6.6175  MAE=3.8763  (n=2,825)
+     Sharp Corner          R²=0.9683  RMSE=4.9845  MAE=3.5826  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Tesla_ModelY_catboost_predictions.png
+   Training MLP (speed-optimised)...
+   MLP oversampled: 211,880 rows (from 173,892)
+   MLP done in 365.9s  |  Iters: 101
+     Overall               R²=0.9958  RMSE=1.3980  MAE=0.4160  (n=27,602)
+     Straightaway          R²=0.9968  RMSE=0.8891  MAE=0.2608  (n=23,983)
+     Wide Curve            R²=0.9934  RMSE=3.3043  MAE=1.2938  (n=2,825)
+     Sharp Corner          R²=0.9933  RMSE=2.2836  MAE=1.9796  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_Tesla_ModelY_mlp_predictions.png
+
+=================================================================
+  FOLD 7/8 — Holding out: VW_Golf_ICE
+=================================================================
+   Train: 193,214 rows  |  Test (held-out: 'VW_Golf_ICE'): 27,602 rows
+   Training XGBoost...
+   XGBoost done in 69.0s  |  Best iter: 1999
+     Overall               R²=0.8794  RMSE=4.6151  MAE=1.7997  (n=27,602)
+     Straightaway          R²=0.8934  RMSE=3.1133  MAE=1.0332  (n=23,983)
+     Wide Curve            R²=0.8405  RMSE=10.1795  MAE=6.8183  (n=2,825)
+     Sharp Corner          R²=0.7416  RMSE=8.8879  MAE=7.0976  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_VW_Golf_ICE_xgb_predictions.png
+   Training CatBoost...
+   CatBoost done in 351.5s  |  Best iter: 1999
+     Overall               R²=0.9285  RMSE=3.5527  MAE=1.1224  (n=27,602)
+     Straightaway          R²=0.9333  RMSE=2.4630  MAE=0.6689  (n=23,983)
+     Wide Curve            R²=0.9068  RMSE=7.7810  MAE=4.1490  (n=2,825)
+     Sharp Corner          R²=0.8687  RMSE=6.3342  MAE=4.0546  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_VW_Golf_ICE_catboost_predictions.png
+   Training MLP (speed-optimised)...
+   MLP oversampled: 211,880 rows (from 173,892)
+   MLP done in 287.7s  |  Iters: 85
+     Overall               R²=0.9464  RMSE=3.0778  MAE=1.2067  (n=27,602)
+     Straightaway          R²=0.9753  RMSE=1.4990  MAE=0.5187  (n=23,983)
+     Wide Curve            R²=0.9284  RMSE=6.8198  MAE=4.9229  (n=2,825)
+     Sharp Corner          R²=0.6861  RMSE=9.7955  MAE=8.7674  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_VW_Golf_ICE_mlp_predictions.png
+
+=================================================================
+  FOLD 8/8 — Holding out: VW_ID3
+=================================================================
+   Train: 193,214 rows  |  Test (held-out: 'VW_ID3'): 27,602 rows
+   Training XGBoost...
+   XGBoost done in 67.9s  |  Best iter: 1999
+     Overall               R²=0.8742  RMSE=6.8661  MAE=2.2914  (n=27,602)
+     Straightaway          R²=0.8830  RMSE=4.8020  MAE=1.2733  (n=23,983)
+     Wide Curve            R²=0.8370  RMSE=14.8608  MAE=9.1147  (n=2,825)
+     Sharp Corner          R²=0.7550  RMSE=12.5141  MAE=8.7649  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_VW_ID3_xgb_predictions.png
+   Training CatBoost...
+   CatBoost done in 348.1s  |  Best iter: 1999
+     Overall               R²=0.9967  RMSE=1.1131  MAE=0.4575  (n=27,602)
+     Straightaway          R²=0.9965  RMSE=0.8254  MAE=0.3229  (n=23,983)
+     Wide Curve            R²=0.9960  RMSE=2.3240  MAE=1.3715  (n=2,825)
+     Sharp Corner          R²=0.9949  RMSE=1.8103  MAE=1.2713  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_VW_ID3_catboost_predictions.png
+   Training MLP (speed-optimised)...
+   MLP oversampled: 211,880 rows (from 173,892)
+   MLP done in 256.8s  |  Iters: 80
+     Overall               R²=0.9949  RMSE=1.3887  MAE=0.5222  (n=27,602)
+     Straightaway          R²=0.9954  RMSE=0.9535  MAE=0.3457  (n=23,983)
+     Wide Curve            R²=0.9932  RMSE=3.0247  MAE=1.5754  (n=2,825)
+     Sharp Corner          R²=0.9890  RMSE=2.6503  MAE=2.1049  (n=794)
+   Saved: /content/holdout_mlp_outputs/holdout_VW_ID3_mlp_predictions.png
+
+=================================================================
+  XGBoost — HOLD-OUT RESULTS PER VEHICLE
+=================================================================
+  Vehicle                     R²      RMSE  Straight R²  WideCurve R²  SharpCorner R²
+  --------------------------------------------------------------------------------
+  Audi_eTron              0.8625   10.1938       0.8590        0.8332          0.7693
+  BMW_iX                  0.8719    9.6321       0.8700        0.8433          0.7827
+  Fiat_500e               0.9349    3.6862       0.9560        0.8997          0.8465
+  Kia_Niro_EV             0.9697    3.2213       0.9665        0.9654          0.9550
+  MB_Sprinter             0.8643    9.5923       0.8700        0.8270          0.7514
+  Tesla_ModelY            0.9458    4.9974       0.9440        0.9344          0.9131
+  VW_Golf_ICE             0.8794    4.6151       0.8934        0.8405          0.7416
+  VW_ID3                  0.8742    6.8661       0.8830        0.8370          0.7550
+  --------------------------------------------------------------------------------
+  MEAN                    0.9003
+  STD                     0.0399
+  MIN                     0.8625
+  MAX                     0.9697
+
+=================================================================
+  CatBoost — HOLD-OUT RESULTS PER VEHICLE
+=================================================================
+  Vehicle                     R²      RMSE  Straight R²  WideCurve R²  SharpCorner R²
+  --------------------------------------------------------------------------------
+  Audi_eTron              0.9608    5.4429       0.9626        0.9484          0.9388
+  BMW_iX                  0.9986    1.0229       0.9982        0.9985          0.9988
+  Fiat_500e               0.9633    2.7691       0.9618        0.9550          0.9457
+  Kia_Niro_EV             0.9978    0.8595       0.9972        0.9979          0.9976
+  MB_Sprinter             0.9785    3.8137       0.9828        0.9693          0.9573
+  Tesla_ModelY            0.9794    3.0827       0.9797        0.9737          0.9683
+  VW_Golf_ICE             0.9285    3.5527       0.9333        0.9068          0.8687
+  VW_ID3                  0.9967    1.1131       0.9965        0.9960          0.9949
+  --------------------------------------------------------------------------------
+  MEAN                    0.9754
+  STD                     0.0226
+  MIN                     0.9285
+  MAX                     0.9986
+
+=================================================================
+  MLP — HOLD-OUT RESULTS PER VEHICLE
+=================================================================
+  Vehicle                     R²      RMSE  Straight R²  WideCurve R²  SharpCorner R²
+  --------------------------------------------------------------------------------
+  Audi_eTron              0.9979    1.2666       0.9971        0.9980          0.9988
+  BMW_iX                  0.9978    1.2717       0.9974        0.9975          0.9976
+  Fiat_500e               0.9563    3.0187       0.9533        0.9507          0.9155
+  Kia_Niro_EV             0.9899    1.8572       0.9922        0.9845          0.9850
+  MB_Sprinter             0.9214    7.3003       0.9094        0.9138          0.8827
+  Tesla_ModelY            0.9958    1.3980       0.9968        0.9934          0.9933
+  VW_Golf_ICE             0.9464    3.0778       0.9753        0.9284          0.6861
+  VW_ID3                  0.9949    1.3887       0.9954        0.9932          0.9890
+  --------------------------------------------------------------------------------
+  MEAN                    0.9750
+  STD                     0.0277
+  MIN                     0.9214
+  MAX                     0.9979
+
+=================================================================
+  THREE-MODEL LOVO SUMMARY (Overall R²)
+=================================================================
+  Model          Mean R²      Std      Min      Max
+  --------------------------------------------------
+  XGBoost         0.9003   0.0399   0.8625   0.9697
+  CatBoost        0.9754   0.0226   0.9285   0.9986
+  MLP             0.9750   0.0277   0.9214   0.9979
+
+  Reference — Original split (all features, no hold-out):
+    XGBoost:  0.9784  |  CatBoost: 0.9890  |  MLP: 0.9940
+
+  NOTE: MLP used speed-optimised settings for LOVO:
+    Architecture (128,64) vs (256,128,64) in original
+    Oversampling 5x/2x vs 10x/3x in original
+    A small R² reduction vs original MLP is expected.

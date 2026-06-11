@@ -1,0 +1,548 @@
+---
+title: "Estimating the abrasion coefficient"
+date: "`r Sys.Date()`"
+output: md_document
+editor_options:
+  chunk_output_type: console
+---
+```{r data_Force_Slip_calculations, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(readxl)
+library(purrr)
+library(furrr)
+library(future)
+library(ggplot2)
+library(scales)
+
+# =============================================================================
+# 0. DIRECTORY & PATH CONFIGURATION
+# =============================================================================
+ROOT_DIR   <- "/Users/eriettahaji/Desktop/Masters/Data Generation/r_audimodel"
+INPUT_DIR  <- "/Users/eriettahaji/Desktop/Masters/Data Generation/sumo outputs"
+OUT_PLOTS  <- "/Users/eriettahaji/Desktop/Masters/Data Generation/plots"
+BATCH_DIR  <- "/Users/eriettahaji/Desktop/Masters/Data Generation/foundation_batches"
+TYRE_CONV  <- file.path(ROOT_DIR, "data/Tyre_conversion.xlsx")
+
+dir.create(BATCH_DIR, showWarnings = FALSE)
+dir.create(OUT_PLOTS,  showWarnings = FALSE)
+
+setwd(ROOT_DIR)
+cat("✅ Working directory:", getwd(), "\n")
+
+# Dummies needed to source Tyrelabel_conversion.R at top level
+Label_wetgrip  <- "A"
+Label_fuelleff <- "A"
+Vehicle_class  <- "C1"
+wet_grip_tbl_temp <- read_excel(TYRE_CONV, sheet = "Label wet grip class", skip = 1) %>%
+  select(Label_wet_grip_class = 1,
+         C1_min = 2, C1_max = 3, C2_min = 4, C2_max = 5, C3_min = 6, C3_max = 7) %>%
+  filter(!is.na(Label_wet_grip_class)) %>%
+  mutate(Label_wet_grip_class = trimws(as.character(Label_wet_grip_class)))
+wet_grip_tbl <- wet_grip_tbl_temp
+
+source("R/Tyrelabel_conversion.R")
+source("R/Base functions.R")
+rm(Label_wetgrip, Label_fuelleff, Vehicle_class, wet_grip_tbl_temp)
+
+stopifnot(exists("lookup_RolCoef_Tlabel"), exists("lookup_GripIndex_Tlabel"))
+cat("✅ Lookup functions confirmed.\n")
+
+# =============================================================================
+# 1. HELPER FUNCTIONS
+# =============================================================================
+clean_strings <- function(x) trimws(as.character(x))
+
+normalise_tyre_class <- function(x) {
+  x <- trimws(as.character(x))
+  case_when(
+    x %in% c("C1","Compact_EV","Premium_SUV","Fiat_500e","VW_ID3",
+              "Tesla_ModelY","Micro","Compact_SUV","Kia_Niro_EV",
+              "VW_Golf_ICE","Audi_eTron","BMW_iX") ~ "C1",
+    x %in% c("C2","MB_Sprinter","Van","Commercial") ~ "C2",
+    x %in% c("C3","HGV","Truck")                    ~ "C3",
+    TRUE ~ NA_character_
+  )
+}
+
+# =============================================================================
+# 2. GLOBAL LOOKUP TABLES
+# =============================================================================
+fuel_label_tbl <- read_excel(TYRE_CONV, sheet = "Label fuel efficiency class", skip = 1) %>%
+  select(Label_fuel_efficiency_class = 1,
+         C1_min = 2, C1_max = 3, C2_min = 4, C2_max = 5, C3_min = 6, C3_max = 7) %>%
+  filter(!is.na(Label_fuel_efficiency_class)) %>%
+  mutate(Label_fuel_efficiency_class = clean_strings(Label_fuel_efficiency_class))
+
+wet_grip_tbl <- read_excel(TYRE_CONV, sheet = "Label wet grip class", skip = 1) %>%
+  select(Label_wet_grip_class = 1,
+         C1_min = 2, C1_max = 3, C2_min = 4, C2_max = 5, C3_min = 6, C3_max = 7) %>%
+  filter(!is.na(Label_wet_grip_class)) %>%
+  mutate(Label_wet_grip_class = clean_strings(Label_wet_grip_class))
+
+label_fuel_efficiency_class <- fuel_label_tbl %>%
+  pivot_longer(cols = -Label_fuel_efficiency_class,
+               names_to = c("Vehicle_class", ".value"),
+               names_pattern = "(C\\d)_(.*)") %>%
+  filter(!is.na(Label_fuel_efficiency_class)) %>%
+  mutate(across(c(Label_fuel_efficiency_class, Vehicle_class), clean_strings))
+
+vehicle_lookup <- tibble(
+  `Vehicle type`   = c("Fiat_500e","VW_Golf_ICE","VW_ID3","Kia_Niro_EV",
+                        "Tesla_ModelY","Audi_eTron","BMW_iX","MB_Sprinter"),
+  Vehicle_Mass_kg  = c(1365, 1255, 1812, 1739, 2003, 2565, 2510, 2245),
+  Surface_Area_m2  = c(2.15, 2.21, 2.36, 2.44, 2.54, 2.65, 2.82, 4.65),
+  Drag_Coefficient = c(0.320,0.270,0.267,0.290,0.230,0.270,0.250,0.320)
+)
+cat("✅ Lookup tables loaded.\n")
+
+process_single_file <- function(file_path,
+                                fuel_label_tbl,
+                                wet_grip_tbl,
+                                label_fuel_efficiency_class,
+                                vehicle_lookup,
+                                ROOT_DIR,
+                                BATCH_DIR,
+                                n.Runs = 1000) {
+
+  # Make all variables explicit locals so sourced scripts can see them
+  n.Runs <- n.Runs   
+
+  normalise_tyre_class <- function(x) {
+    x <- trimws(as.character(x))
+    dplyr::case_when(
+      x %in% c("C1","Compact_EV","Premium_SUV","Fiat_500e","VW_ID3",
+                "Tesla_ModelY","Micro","Compact_SUV","Kia_Niro_EV",
+                "VW_Golf_ICE","Audi_eTron","BMW_iX") ~ "C1",
+      x %in% c("C2","MB_Sprinter","Van","Commercial") ~ "C2",
+      x %in% c("C3","HGV","Truck") ~ "C3",
+      TRUE ~ NA_character_
+    )
+  }
+  
+  get_batch_csv_path <- function(excel_path) {
+    fname <- gsub("\\.xlsx$", "", basename(excel_path))
+    file.path(BATCH_DIR, paste0(fname, ".csv"))
+  }
+
+  # Dummies + wet_grip_tbl satisfy the lookup call in Tyrelabel_conversion.R
+  Label_wetgrip  <- "A"
+  Label_fuelleff <- "A"
+  Vehicle_class  <- "C1"
+
+  # Source Tyrelabel_conversion.R first, explicitly, so it runs in THIS
+  # environment where Label_wetgrip exists — then Base functions.R won't
+  # re-source it into a child environment
+  source(file.path(ROOT_DIR, "R/Tyrelabel_conversion.R"), local = environment())
+  source(file.path(ROOT_DIR, "R/Base functions.R"),       local = environment())
+
+  file_name <- basename(file_path)
+  cat("📂 Starting:", file_name, "\n", flush = TRUE)
+  # ... rest unchanged
+  
+  tryCatch({
+
+    # A. Parse filename
+    parts            <- strsplit(gsub("\\.xlsx$", "", file_name), "_")[[1]]
+    current_batch_id <- parts[2]
+    current_vehicle  <- paste(parts[3:length(parts)], collapse = "_")
+
+    # B. Load sheets
+    maneuver_meta <- readxl::read_excel(file_path, sheet = "Maneuver data")
+    tyre_meta     <- readxl::read_excel(file_path, sheet = "Tyre_data")
+    cat("   📋", file_name, "— data loaded, rows:", nrow(maneuver_meta), "\n", flush = TRUE)
+
+    tau_val   <- if ("Tau_Inferred"   %in% names(maneuver_meta)) mean(maneuver_meta$Tau_Inferred,   na.rm = TRUE) else NA_real_
+    sigma_val <- if ("Sigma_Inferred" %in% names(maneuver_meta)) mean(maneuver_meta$Sigma_Inferred, na.rm = TRUE) else NA_real_
+
+    # C–E. Validate tyre labels
+    raw_vehicle_class <- trimws(as.character(tyre_meta$Vehicle_class[1]))
+    Tyre_class <- case_when(
+      raw_vehicle_class %in% c("C1","Compact_EV","Premium_SUV","Fiat_500e","VW_ID3",
+                                "Tesla_ModelY","Micro","Compact_SUV","Kia_Niro_EV",
+                                "VW_Golf_ICE","Audi_eTron","BMW_iX") ~ "C1",
+      raw_vehicle_class %in% c("C2","MB_Sprinter","Van","Commercial") ~ "C2",
+      raw_vehicle_class %in% c("C3","HGV","Truck") ~ "C3",
+      TRUE ~ NA_character_
+    )
+    if (is.na(Tyre_class)) stop(paste0("Unknown vehicle class: '", raw_vehicle_class, "'"))
+
+    fuel_cols     <- tyre_meta %>% dplyr::select(dplyr::matches("effic|fuel", ignore.case = TRUE))
+    curr_label    <- trimws(as.character(fuel_cols[[1]][1]))
+    if (!curr_label %in% c("A","B","C","D","E")) stop(paste0("Bad fuel label: '", curr_label, "'"))
+
+    wet_cols       <- tyre_meta %>% dplyr::select(dplyr::matches("wet|grip", ignore.case = TRUE))
+    curr_wet_label <- trimws(as.character(wet_cols[[1]][1]))
+    if (!curr_wet_label %in% c("A","B","C","D","E","F")) stop(paste0("Bad wet label: '", curr_wet_label, "'"))
+
+    # G. Rolling resistance lookup
+    rolcoef <- lookup_RolCoef_Tlabel(
+      Label_fuelleff   = curr_label,
+      Vehicle_class    = Tyre_class,
+      Tyre_Label_table = fuel_label_tbl
+    )
+    if (is.null(rolcoef$min) || is.na(rolcoef$min)) stop("RolCoef lookup failed")
+
+    # H. Lock clean variables
+    Vehicle_class  <- Tyre_class
+    Label_fuelleff <- curr_label
+    Label_wetgrip  <- curr_wet_label
+
+    # SIML_dataprep.R reads these CLEAN_* names specifically
+    CLEAN_tyre_class  <- Tyre_class
+    CLEAN_fuel_label  <- curr_label
+    CLEAN_wet_label   <- curr_wet_label
+
+    # I. Data preparation
+    local_path <- file_path
+    source(file.path(ROOT_DIR, "R/SIML_dataprep.R"), local = environment())
+    cat("   ⚙️ ", file_name, "— dataprep done\n", flush = TRUE)
+    # J. Re-alignment
+    AllData <- AllData %>%
+      dplyr::mutate(
+        Tyre_class                  = Tyre_class,
+        Vehicle_class               = Tyre_class,
+        Label_fuel_efficiency_class = curr_label,
+        Label_wet_grip_class        = curr_wet_label,
+        v_wind                      = tidyr::replace_na(v_wind, 0),
+        Vehicle_ID                  = current_vehicle,
+        Run_ID                      = current_batch_id,
+        Tau_Param                   = tau_val,
+        Sigma_Param                 = sigma_val,
+        RolCoef_min                 = rolcoef$min,
+        RolCoef_max                 = rolcoef$max
+      )
+
+    Vehicle_class  <- Tyre_class
+    Label_fuelleff <- curr_label
+    Label_wetgrip  <- curr_wet_label
+
+    # K. Physics
+    AllData <- AllData |> dplyr::rowwise()
+    source(file.path(ROOT_DIR, "R/SIML_force.R"), local = environment())
+    AllData <- AllData |> dplyr::ungroup()
+
+    AllData <- AllData |> dplyr::rowwise()
+    source(file.path(ROOT_DIR, "R/SIML_slip.R"), local = environment())
+    AllData <- AllData |> dplyr::ungroup()
+    cat("   🔬", file_name, "— physics done\n", flush = TRUE)
+
+    # L. Friction work
+    AllData_fw <- AllData %>%
+      dplyr::mutate(
+        DistanceManAccel = ifelse(
+          `Acceleration constant (m.s^-2)` > 0,
+          f_accel_distance(`Start speed (m/s)`, `End speed (m/s)`,
+                           `Acceleration constant (m.s^-2)`), 0),
+        DistanceManDecel = ifelse(
+          `Deceleration constant (m.s^-2)` > 0,
+          f_decel_distance(`Start speed (m/s)`, `End speed (m/s)`,
+                           `Deceleration constant (m.s^-2)`), 0),
+        DistanceCorn  = f_corner_distance(`Corner radius (m)`, `Corner angle (degrees)`),
+        DistanceConst = pmax(0, `Distance (m)` -
+          (DistanceManAccel * `Maneuver repeats`) -
+          (DistanceManDecel * `Maneuver repeats`) -
+          DistanceCorn)
+      ) %>%
+      dplyr::mutate(
+        FWAccelLong = purrr::pmap(
+          list(ForceAccelLong, SlipAccelLong, DistanceManAccel, `Maneuver repeats`),
+          ~ (..1 * ..2) * (..3 * ..4)),
+        FWDecelLong = purrr::pmap(
+          list(ForceDecelLong, SlipDecelLong, DistanceManDecel, `Maneuver repeats`),
+          ~ (..1 * ..2) * (..3 * ..4)),
+        FWConstLong = purrr::pmap(
+          list(ForceConstLong, SlipConstLong, DistanceConst),
+          ~ (..1 * ..2) * ..3),
+        FWLat = purrr::pmap(
+          list(SlipCornLatt_M, ForceCornLatt_M,
+               DistanceManAccel, DistanceManDecel,
+               SlipCornLatt_C, ForceCornLatt_C,
+               DistanceConst, DistanceCorn),
+          ~ (unlist(..1) * unlist(..2) * (..3 + ..4)) +
+            (unlist(..5) * unlist(..6) * ..7) +
+            (unlist(..5) * unlist(..6) * ..8)),
+        FricWork_p_sector = purrr::pmap(
+          list(FWAccelLong, FWDecelLong, FWConstLong, FWLat),
+          ~ unlist(..1) + unlist(..2) + unlist(..3) + unlist(..4))
+      )
+
+    # M. Unnest & sector summary
+    current_sector_data <- AllData_fw %>%
+      tidyr::unnest(cols = c(FricWork_p_sector)) %>%
+      dplyr::mutate(MC_Iteration = rep(1:n.Runs, length.out = dplyr::n())) %>%
+      dplyr::mutate(
+        RolCoef_u                  = purrr::map2_dbl(RolCoef_u,                  MC_Iteration, ~ unlist(.x)[.y]),
+        GripIndex_u                = purrr::map2_dbl(GripIndex_u,                MC_Iteration, ~ unlist(.x)[.y]),
+        x_correct_mu_max_track_u   = purrr::map2_dbl(x_correct_mu_max_track_u,   MC_Iteration, ~ unlist(.x)[.y]),
+        optimal_slip_ratio_track_u = purrr::map2_dbl(optimal_slip_ratio_track_u, MC_Iteration, ~ unlist(.x)[.y]),
+        Sector_FW_kJ   = pmax(0, as.numeric(FricWork_p_sector) / 1000),
+        Maneuver_Label = as.character(`Maneuver code`),
+        Curvature      = ifelse(`Corner radius (m)` > 0, 1 / `Corner radius (m)`, 0),
+        Avg_Speed_ms   = (`Start speed (m/s)` + `End speed (m/s)`) / 2
+      ) %>%
+      dplyr::left_join(vehicle_lookup, by = c("Vehicle_ID" = "Vehicle type")) %>%
+      dplyr::mutate(
+        City = "Ingolstadt",
+        Sector_Class = dplyr::case_when(
+          grepl("corn", Maneuver_Label, ignore.case = TRUE) & Curvature > 0.05 ~ "Sharp Corner",
+          grepl("corn", Maneuver_Label, ignore.case = TRUE) & Curvature > 0.01 ~ "Wide Curve",
+          TRUE ~ "Straightaway"
+        )
+      )
+
+    # N. Mean abrasion
+    iter_summary <- current_sector_data %>%
+      dplyr::group_by(MC_Iteration) %>%
+      dplyr::summarise(
+        total_kJ   = sum(Sector_FW_kJ, na.rm = TRUE),
+        total_dist = sum(`Distance (m)`, na.rm = TRUE),
+        kJ_km      = total_kJ / (total_dist / 1000),
+        .groups    = "drop"
+      )
+    mean_fw <- mean(iter_summary$kJ_km, na.rm = TRUE)
+
+    summary_row <- tibble::tibble(
+      Scenario_File  = file_name,
+      Vehicle        = current_vehicle,
+      Tyre_class     = Tyre_class,
+      Fuel_label     = curr_label,
+      Wet_grip_label = curr_wet_label,
+      Mean_FW_kJ_km  = mean_fw,
+      Tau            = tau_val,
+      Sigma          = sigma_val
+    )
+
+    cat("✅", file_name, "| Mean:", round(mean_fw, 1), "kJ/km |",
+        nrow(current_sector_data), "rows\n", flush = TRUE)
+
+    # Save CSV inside worker — avoids sending large object back to main process
+    csv_path <- get_batch_csv_path(file_path)
+    export_data <- current_sector_data %>%
+      dplyr::select(where(~ !is.list(.))) %>%
+      dplyr::select(where(~ !all(is.na(.)))) %>%
+      dplyr::select(which(!duplicated(names(.)))) %>%
+      dplyr::select(-dplyr::any_of(c("Tyre_brand","Tyre_name","Tyre_id",
+                       "Fuel efficiency class","Wet grip class",
+                       "Scenario","AbrasionTest","Section name",
+                       "Vehicle brand","Vehicle type"))) %>%
+      dplyr::select(dplyr::any_of(c(
+        "MC_Iteration","Sector_FW_kJ","Maneuver_Label","Sector_Class",
+        "Avg_Speed_ms","Curvature","Vehicle_ID","Run_ID",
+        "Tyre_class","Label_fuel_efficiency_class","Label_wet_grip_class",
+        "Tau_Param","Sigma_Param","Mean_FW_kJ_km")),
+        dplyr::everything())
+    readr::write_csv(export_data, csv_path)
+    cat("   💾", file_name, "— CSV saved\n", flush = TRUE)
+
+    list(sector_data = NULL, summary = summary_row)  # only return small summary
+
+  }, error = function(e) {
+    cat("❌ Skipped:", file_name, "—", conditionMessage(e), "\n", flush = TRUE)
+    NULL
+  })
+}    
+
+# =============================================================================
+# 4. FIND FILES TO PROCESS
+#    Only process files that don't already have a saved batch CSV.
+#    This means re-running tomorrow only touches new files.
+# =============================================================================
+
+all_excel_files <- list.files(INPUT_DIR, pattern = "\\.xlsx$", full.names = TRUE) %>%
+  keep(~ !grepl("~\\$", basename(.)))
+
+# Derive expected batch CSV name for each Excel file
+get_batch_csv_path <- function(excel_path) {
+  fname <- gsub("\\.xlsx$", "", basename(excel_path))
+  file.path(BATCH_DIR, paste0(fname, ".csv"))
+}
+
+already_done  <- map_lgl(all_excel_files, ~ file.exists(get_batch_csv_path(.x)))
+files_to_run  <- all_excel_files[!already_done]
+files_skipped <- all_excel_files[already_done]
+
+cat("\n🚀 Files to process :", length(files_to_run), "\n")
+cat("⏭️  Already done     :", length(files_skipped), "(batch CSVs exist — skipping)\n\n")
+
+# =============================================================================
+# 5. PARALLEL PROCESSING
+# =============================================================================
+
+if (length(files_to_run) > 0) {
+
+  plan(multisession, workers = 3)
+
+  cat("⚙️  Running on 3 cores...\n")
+
+  results <- future_map(
+    files_to_run,
+    process_single_file,
+    fuel_label_tbl              = fuel_label_tbl,
+    wet_grip_tbl                = wet_grip_tbl,
+    label_fuel_efficiency_class = label_fuel_efficiency_class,
+    vehicle_lookup              = vehicle_lookup,
+    ROOT_DIR                    = ROOT_DIR,
+    BATCH_DIR                   = BATCH_DIR,      # ← add this
+    n.Runs                      = 1000,
+    .progress                   = TRUE
+  )
+
+  plan(sequential)  # release workers
+
+  # Save each result as its own batch CSV
+  cat("\n💾 Saving batch CSVs...\n")
+
+} else {
+  cat("✅ Nothing new to process.\n")
+  results <- list()
+}
+
+# =============================================================================
+# 6. COMBINE ALL BATCH CSVs INTO FOUNDATION DATASET
+# =============================================================================
+cat("\n📦 Sampling batch CSVs for plotting...\n")
+all_batch_csvs <- list.files(BATCH_DIR, pattern = "\\.csv$", full.names = TRUE)
+cat("   Found", length(all_batch_csvs), "batch CSV files\n")
+
+foundation_export <- all_batch_csvs %>%
+  map_dfr(~ read_csv(.x, show_col_types = FALSE) %>% 
+            mutate(Run_ID = as.character(Run_ID)) %>%
+            slice_sample(n = 200))
+
+cat("✅ Plot sample:", nrow(foundation_export), "rows |",
+    ncol(foundation_export), "cols\n")
+# Full CSV write commented out — too large
+# write_csv(foundation_export, file.path(ROOT_DIR, "FOUNDATION_RAW_SECTOR_DATA.csv"))
+
+# =============================================================================
+# 7. SUMMARY TABLE — rebuilt from all batch CSVs on disk
+# =============================================================================
+cat("\n📊 Rebuilding summary from all batch CSVs...\n")
+
+final_summary_table <- all_batch_csvs %>%
+  map_dfr(function(f) {
+    df <- read_csv(f, show_col_types = FALSE) %>%
+      mutate(Run_ID = as.character(Run_ID))
+    
+    # Replicate the original per-iteration kJ/km calculation
+    iter_summary <- df %>%
+      group_by(MC_Iteration) %>%
+      summarise(
+        total_kJ   = sum(Sector_FW_kJ, na.rm = TRUE),
+        total_dist = sum(`Distance (m)`, na.rm = TRUE),
+        kJ_km      = total_kJ / (total_dist / 1000),
+        .groups    = "drop"
+      )
+    
+    tibble(
+      Scenario_File  = paste0(gsub("\\.csv$", "", basename(f)), ".xlsx"),
+      Vehicle        = unique(df$Vehicle_ID)[1],
+      Tyre_class     = unique(df$Tyre_class)[1],
+      Fuel_label     = unique(df$Label_fuel_efficiency_class)[1],
+      Wet_grip_label = unique(df$Label_wet_grip_class)[1],
+      Mean_FW_kJ_km  = mean(iter_summary$kJ_km, na.rm = TRUE),
+      Tau            = unique(df$Tau_Param)[1],
+      Sigma          = unique(df$Sigma_Param)[1],
+      N_sectors      = n_distinct(df$`Sector number`),
+      N_rows         = nrow(df)
+    )
+  })
+write_csv(final_summary_table, file.path(ROOT_DIR, "SUMMARY_SIMULATION_RESULTS.csv"))
+cat("✅ Summary table written |", nrow(final_summary_table), "rows\n")
+
+# =============================================================================
+# 8. DIAGNOSTIC PLOTS
+# =============================================================================
+cat("\n📊 Generating diagnostic plots...\n")
+
+# 1. Corner radius distribution by sector class
+p1 <- ggplot(foundation_export %>% filter(`Corner radius (m)` > 0),
+             aes(x = `Corner radius (m)`, fill = Sector_Class)) +
+  geom_histogram(bins = 50, alpha = 0.8) +
+  facet_wrap(~ Sector_Class, scales = "free") +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  labs(title = "Corner Radius Distribution",
+       subtitle = "Are all corner types represented?",
+       x = "Corner Radius (m)", y = "Count")
+ggsave(file.path(OUT_PLOTS, "01_corner_radius_distribution.png"), p1, width = 10, height = 5, dpi = 150)
+cat("✅ Plot 1 saved: corner radius distribution\n")
+
+# 2. Speed vs Acceleration heatmap
+p2 <- ggplot(foundation_export, 
+             aes(x = Avg_Speed_ms, y = `Acceleration constant (m.s^-2)`)) +
+  stat_bin2d(bins = 40) +
+  scale_fill_viridis_c(name = "Count") +
+  theme_minimal() +
+  labs(title = "Speed vs Acceleration Heatmap",
+       subtitle = "Are all speed/accel combinations covered?",
+       x = "Average Speed (m/s)", y = "Acceleration (m/s²)")
+ggsave(file.path(OUT_PLOTS, "02_speed_accel_heatmap.png"), p2, width = 8, height = 5, dpi = 150)
+cat("✅ Plot 2 saved: speed vs acceleration heatmap\n")
+
+# 3. Speed vs Deceleration heatmap
+p3 <- ggplot(foundation_export,
+             aes(x = Avg_Speed_ms, y = `Deceleration constant (m.s^-2)`)) +
+  stat_bin2d(bins = 40) +
+  scale_fill_viridis_c(name = "Count") +
+  theme_minimal() +
+  labs(title = "Speed vs Deceleration Heatmap",
+       subtitle = "Are all speed/decel combinations covered?",
+       x = "Average Speed (m/s)", y = "Deceleration (m/s²)")
+ggsave(file.path(OUT_PLOTS, "03_speed_decel_heatmap.png"), p3, width = 8, height = 5, dpi = 150)
+cat("✅ Plot 3 saved: speed vs deceleration heatmap\n")
+
+# 4. Maneuver type coverage by vehicle
+p4 <- foundation_export %>%
+  count(Vehicle_ID, Sector_Class) %>%
+  ggplot(aes(x = Vehicle_ID, y = n, fill = Sector_Class)) +
+  geom_col(position = "fill") +
+  scale_fill_viridis_d() +
+  coord_flip() +
+  theme_minimal() +
+  labs(title = "Maneuver Type Coverage by Vehicle",
+       subtitle = "Is the corner/straight split consistent across vehicles?",
+       y = "Proportion", x = "")
+ggsave(file.path(OUT_PLOTS, "04_maneuver_coverage_by_vehicle.png"), p4, width = 8, height = 5, dpi = 150)
+cat("✅ Plot 4 saved: maneuver coverage by vehicle\n")
+
+# 5. Driver personality space (tau vs sigma, coloured by mean FW)
+p5 <- final_summary_table %>%
+  ggplot(aes(x = Tau, y = Sigma, colour = Mean_FW_kJ_km, size = N_sectors)) +
+  geom_point(alpha = 0.8) +
+  scale_colour_viridis_c(name = "Mean FW\n(kJ/km)") +
+  theme_minimal() +
+  labs(title = "Driver Personality Space Coverage",
+       subtitle = "Each point = one batch. Is τ/σ space well covered?",
+       x = "Tau (time headway)", y = "Sigma (imperfection)")
+ggsave(file.path(OUT_PLOTS, "05_driver_personality_space.png"), p5, width = 8, height = 6, dpi = 150)
+cat("✅ Plot 5 saved: driver personality space\n")
+
+# 6. Sector distance distribution (straight vs corner)
+p6 <- ggplot(foundation_export, aes(x = `Distance (m)`, fill = Sector_Class)) +
+  geom_histogram(bins = 50, alpha = 0.8) +
+  facet_wrap(~ Sector_Class, scales = "free") +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  labs(title = "Sector Length Distribution",
+       subtitle = "Are short and long segments both represented?",
+       x = "Sector Distance (m)", y = "Count")
+ggsave(file.path(OUT_PLOTS, "06_sector_distance_distribution.png"), p6, width = 10, height = 5, dpi = 150)
+cat("✅ Plot 6 saved: sector distance distribution\n")
+
+# 7. FW distribution by vehicle (box plot)
+p7 <- ggplot(foundation_export, aes(x = reorder(Vehicle_ID, Sector_FW_kJ, median),
+                                     y = Sector_FW_kJ, fill = Vehicle_ID)) +
+  geom_boxplot(alpha = 0.7, outlier.size = 0.3) +
+  scale_fill_viridis_d() +
+  coord_flip() +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  labs(title = "Friction Work Distribution by Vehicle",
+       subtitle = "Heavier vehicles should sit higher",
+       x = "", y = "Sector FW (kJ)")
+ggsave(file.path(OUT_PLOTS, "07_fw_by_vehicle.png"), p7, width = 8, height = 5, dpi = 150)
+cat("✅ Plot 7 saved: FW distribution by vehicle\n")
+
+cat("\n🏁 PROCESS COMPLETE.\n")
+print(final_summary_table)
